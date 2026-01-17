@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<!-- saved from url=(0035)http://school-app.test/admin/siswa# -->
+<html lang="en" class="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="GSXIkNgI6vm2BG55WDK19WxtFheXXEaYiqnBmrWi">
+
+        <title>Laravel</title>
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net/">
+        <link href="./Laravel_files/css" rel="stylesheet">
+
+        <!-- Scripts -->
+        <script type="module" src="./Laravel_files/client"></script><link rel="stylesheet" href="./Laravel_files/app.css"><script type="module" src="./Laravel_files/app.js.download"></script>    <script id="browser-logger-active">
+(function() {
+    const ENDPOINT = 'http://school-app.test/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        const seen = new WeakSet();
+        return JSON.stringify(obj, (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+                if (seen.has(value)) return '[Circular]';
+                seen.add(value);
+            }
+            if (value instanceof Error) {
+                return {
+                    name: value.name,
+                    message: value.message,
+                    stack: value.stack
+                };
+            }
+            return value;
+        });
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            logQueue.push({
+                type: 'uncaught_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: errorMsg,
+                    filename: url,
+                    lineno: lineNumber,
+                    colno: colNumber,
+                    error: error ? {
+                        name: error.name,
+                        message: error.message,
+                        stack: error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: event.reason instanceof Error ? {
+                        name: event.reason.name,
+                        message: event.reason.message,
+                        stack: event.reason.stack
+                    } : event.reason
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+    <body class="font-sans antialiased overflow-x-hidden">
+        <div x-data="sidebarState()" x-init="init()" x-on:scroll.window="handleScroll" class="min-h-screen bg-gray-100 dark:bg-gray-900 overflow-x-hidden">
+            <div class="min-h-screen bg-gray-100 dark:bg-[#050816] flex">
+
+    
+    <div class="fixed inset-0 bg-black/40 md:hidden z-20
+               transition-opacity duration-150" x-show="sidebarOpen" x-transition.opacity.duration.150ms="" @click="toggleSidebar()" style="display: none;">
+    </div>
+    
+    
+    <aside class="fixed inset-y-0 left-0 z-30 bg-white border-gray-200 dark:bg-[#050816] dark:border-slate-800 shadow-sm overflow-hidden transition-all duration-300 ease-out md:transition-[width] -translate-x-full w-64 md:translate-x-0 md:w-20" :class="sidebarOpen
+        ? &#39;w-64 translate-x-0 md:w-64&#39;      
+        : &#39;-translate-x-full w-64 md:translate-x-0 md:w-20&#39;  
+        ">
+        
+        <div class="h-16 flex items-center px-3 justify-center" :class="sidebarOpen ? &#39;justify-between&#39; : &#39;justify-center&#39;">
+
+            
+            <div class="flex items-center gap-2 overflow-hidden">
+                
+                <div class="flex items-center gap-2 transition-all duration-300 ease-out opacity-0 max-w-0" :class="sidebarOpen ? &#39;opacity-100 max-w-[200px]&#39; : &#39;opacity-0 max-w-0&#39;">
+
+                    
+                    <div class="h-9 w-9 rounded-xl
+                                bg-slate-200 dark:bg-slate-900/70
+                                flex items-center justify-center overflow-hidden
+                                transition-all duration-300 ease-out">
+                        <img src="./Laravel_files/logo-smpn4-tangsel.png" class="h-8 w-8 object-contain" alt="Logo">
+                    </div>
+
+                    
+                    <p class="text-sm font-semibold
+                            text-slate-800 dark:text-slate-50
+                            leading-tight whitespace-nowrap">
+                        SPK Guru
+                    </p>
+                </div>
+            </div>
+
+            
+            <button @click="toggleSidebar()" class="flex items-center justify-center h-8 w-8 rounded-full border
+                    border-gray-300 bg-white text-slate-600
+                    hover:bg-gray-100 hover:text-slate-900
+                    dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300
+                    dark:hover:text-white dark:hover:border-indigo-400
+                    transition-colors duration-200">
+                
+                <svg x-show="sidebarOpen" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                
+                <svg x-show="!sidebarOpen" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+
+        
+                    <div class="px-3 pb-3">
+                <a href="http://school-app.test/profile" class="flex items-center transition-all duration-300 ease-out justify-start relative overflow-hidden hover:bg-gray-100 dark:hover:bg-[#171c3e] gap-0 px-0 py-3" :class="sidebarOpen
+                    ? &#39;gap-3 rounded-3xl px-4 py-3 bg-white dark:bg-[#111633]&#39;  
+                    : &#39;gap-0 px-0 py-3&#39;">
+
+                    
+                    <img src="./Laravel_files/logo-avatar.avif" alt="Avatar" class="rounded-full object-cover border flex-shrink-0 transition-all duration-300 ease-out h-12 w-12 border-gray-300 dark:border-slate-700" :class="sidebarOpen
+                                ? &#39;h-10 w-10 border-gray-300 dark:border-slate-600&#39;
+                                : &#39;h-12 w-12 border-gray-300 dark:border-slate-700&#39;" :style="sidebarOpen
+                                ? &#39;transform: translateX(0);&#39;
+                                : &#39;transform: translateX(0.25rem);&#39;" style="transform: translateX(0.25rem);">
+
+                    
+                    <div class="min-w-0 truncate transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                                ? &#39;opacity-100 max-w-[160px]&#39;
+                                : &#39;opacity-0 max-w-0&#39;">
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-50 truncate">
+                            Super Admin
+                        </p>
+                        <p class="text-xs text-slate-500 dark:text-slate-300 capitalize truncate">
+                            admin
+                        </p>
+                    </div>
+                </a>
+            </div>
+        
+
+        
+
+        
+        <nav class="mt-2 px-2 space-y-1 text-sm">
+            
+            <a href="http://school-app.test/admin/dashboard" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                
+                <svg class="h-5 w-5 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                        ? &#39;transform: translateX(0);&#39;
+                        : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"></path>
+                </svg>
+
+                
+                <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                        ? &#39;opacity-100 max-w-[160px]&#39;
+                        : &#39;opacity-0 max-w-0&#39;">
+                    Dashboard
+                </span>
+            </a>
+
+                            
+                <a href="http://school-app.test/admin/siswa" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 bg-indigo-600 text-white dark:bg-[#1F235A] dark:text-slate-50 justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                    <svg class="h-5 w-5 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                            ? &#39;transform: translateX(0);&#39;
+                            : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M5 20a4 4 0 017-2.65A4 4 0 0119 20M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+
+                    <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                            ? &#39;opacity-100 max-w-[160px]&#39;
+                            : &#39;opacity-0 max-w-0&#39;">
+                        Manajemen Siswa
+                    </span>
+                </a>
+
+                
+                <a href="http://school-app.test/admin/guru" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                    <svg class="h-5 w-5 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                            ? &#39;transform: translateX(0);&#39;
+                            : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 6h16M4 10h16M6 14h12M8 18h8"></path>
+                    </svg>
+
+                    <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                            ? &#39;opacity-100 max-w-[160px]&#39;
+                            : &#39;opacity-0 max-w-0&#39;">
+                        Manajemen Guru
+                    </span>
+                </a>
+
+                
+                <a href="http://school-app.test/admin/siswa" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                    <svg class="h-5 w-5 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                            ? &#39;transform: translateX(0);&#39;
+                            : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8 7h8M8 11h5M5 5h14v14H5z"></path>
+                    </svg>
+
+                    <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                            ? &#39;opacity-100 max-w-[160px]&#39;
+                            : &#39;opacity-0 max-w-0&#39;">
+                        Periode &amp; Kuesioner
+                    </span>
+                </a>
+
+                
+                <a href="http://school-app.test/admin/siswa" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                    <svg class="h-5 w-5 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                            ? &#39;transform: translateX(0);&#39;
+                            : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 19h16M7 16V8m5 8V5m5 11v-6"></path>
+                    </svg>
+
+                    <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                            ? &#39;opacity-100 max-w-[160px]&#39;
+                            : &#39;opacity-0 max-w-0&#39;">
+                        Laporan &amp; Rekap
+                    </span>
+                </a>
+                    </nav>
+
+        
+        <div class="absolute bottom-0 left-0 right-0 border-t border-slate-800">
+            
+            <div class="mt-3 px-2">
+                <button type="button" @click="toggleTheme()" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-xs justify-start relative overflow-hidden transition-all duration-300 ease-out w-full text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                
+                <span class="flex items-center">
+                    
+                    <template x-if="!isDark"></template>
+
+                    
+                    <template x-if="isDark"></template><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0 transition-transform duration-300 ease-out" :style="sidebarOpen
+                                ? &#39;transform: translateX(0);&#39;
+                                : &#39;transform: translateX(0.6rem);&#39;" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="transform: translateX(0.6rem);">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                </span>
+
+                
+                <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                        ? &#39;opacity-100 max-w-[160px]&#39;
+                        : &#39;opacity-0 max-w-0&#39;" x-text="isDark ? &#39;Mode Terang&#39; : &#39;Mode Gelap&#39;">Mode Terang</span>
+            </button>
+
+            </div>
+
+            <div class="px-2 py-2">
+                <form method="POST" action="http://school-app.test/logout">
+                    <input type="hidden" name="_token" value="GSXIkNgI6vm2BG55WDK19WxtFheXXEaYiqnBmrWi" autocomplete="off">
+                    <button type="submit" class="group flex items-center px-3 py-2 rounded-xl transition-colors duration-150 text-xs text-red-400 hover:bg-red-900/30 hover:text-red-300 w-full justify-start relative overflow-hidden transition-all duration-300 ease-out gap-0" :class="sidebarOpen ? &#39;gap-3&#39; : &#39;gap-0&#39;">
+
+                         
+                        <svg class="h-4 w-4 flex-shrink-0 transition-transform duration-300 ease-out" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" :style="sidebarOpen
+                                ? &#39;transform: translateX(0);&#39;
+                                : &#39;transform: translateX(0.6rem);&#39;" style="transform: translateX(0.6rem);">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 12H4m0 0l4-4m-4 4l4 4m3-10h6a1 1 0 011 1v10a1 1 0 01-1 1h-6"></path>
+                        </svg>
+
+                        
+                        <span class="truncate overflow-hidden transition-all duration-200 ease-out opacity-0 max-w-0" :class="sidebarOpen
+                                ? &#39;opacity-100 max-w-[160px]&#39;
+                                : &#39;opacity-0 max-w-0&#39;">
+                            Log Out
+                        </span>
+
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+    </aside>
+
+    
+    <div class="flex-1 flex flex-col transition-all duration-300 ease-out md:ml-20" :class="sidebarOpen ? &#39;md:ml-64&#39; : &#39;md:ml-20&#39;">
+    
+        
+        <div class="md:hidden p-3 fixed top-0 left-0 z-20 transition-all duration-200" x-show="showMobileMenuButton &amp;&amp; !sidebarOpen" x-transition.opacity.duration.150ms="" x-transition.duration.150ms="">
+            <button @click="toggleSidebar()" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border
+                        border-gray-300 bg-white text-slate-700
+                        hover:bg-gray-100 hover:text-slate-900
+                        dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200
+                        dark:hover:bg-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <span class="text-xs font-medium">Menu</span>
+            </button>
+        </div>
+
+        <main class="min-h-screen">
+            <div class="py-16 sm:py-12 md:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                <div class="space-y-1">
+                    <h1 class="text-base sm:text-lg md:text-xl font-semibold text-gray-900 dark:text-gray-100">
+                        Manajemen Siswa
+                    </h1>
+                    <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                        Kelola data akun dan profil siswa yang terdaftar di sistem.
+                    </p>
+                </div>
+
+                <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                    <button type="button" class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium
+                               border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300
+                               hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                        <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 5H20L14 11V18L10 20V11L4 5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        Filter
+                    </button>
+
+                    <a href="http://school-app.test/admin/siswa#" class="inline-flex items-center justify-center sm:justify-normal
+                              w-full sm:w-auto px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold
+                              text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        </svg>
+                        Tambah Siswa
+                    </a>
+                </div>
+            </div>
+
+            
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/70">
+                <div class="px-3 sm:px-4 md:px-5 py-3 sm:py-3.5 border-b border-gray-100 dark:border-gray-700/70 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
+                    <div>
+                        <p class="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                            Data Siswa
+                        </p>
+                        <p class="text-[11px] sm:text-xs text-gray-400 dark:text-gray-500">
+                            Daftar siswa yang sudah memiliki akun di sistem.
+                        </p>
+                    </div>
+
+                    <div class="w-full md:w-64">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                                <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2"></circle>
+                                    <path d="M16 16L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                </svg>
+                            </span>
+                            <input type="text" placeholder="Cari nama / NIS..." class="block w-full pl-9 pr-3 py-1.5 rounded-lg border text-xs sm:text-sm
+                                       border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900
+                                       text-gray-700 dark:text-gray-200 placeholder:text-gray-400
+                                       focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                
+                
+<div class="w-full overflow-x-auto">
+    
+    <div class="inline-block min-w-full align-middle">
+        <table class="min-w-[720px] table-auto text-xs sm:text-sm text-left">
+            <thead class="bg-gray-50 dark:bg-gray-900/60 text-gray-500 dark:text-gray-300 uppercase text-[10px] sm:text-[11px]">
+                <tr>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">NIS</th>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium">Nama</th>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Kelas</th>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Jenis Kelamin</th>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">No. HP</th>
+                    <th class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium text-right whitespace-nowrap">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700/70">
+                
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/40">
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 font-mono text-[11px] sm:text-xs text-gray-700 dark:text-gray-200 whitespace-nowrap">
+                        20241001
+                    </td>
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-800 dark:text-gray-100">
+                        Budi Santoso
+                    </td>
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-700 dark:text-gray-200 whitespace-nowrap">
+                        XI IPA 1
+                    </td>
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-700 dark:text-gray-200 whitespace-nowrap">
+                        Laki-laki
+                    </td>
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-700 dark:text-gray-200 whitespace-nowrap">
+                        0812-3456-7890
+                    </td>
+                    <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5 sm:gap-2">
+                            <a href="http://school-app.test/admin/siswa#" class="text-[11px] sm:text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                                Edit
+                            </a>
+                            <button type="button" class="text-[11px] sm:text-xs font-medium text-red-500 hover:text-red-600">
+                                Hapus
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+                
+                <div class="px-3 sm:px-4 md:px-5 py-3 border-t border-gray-100 dark:border-gray-700/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+                    <div>
+                        Menampilkan 1–10 dari 0 siswa
+                    </div>
+                    <div class="flex items-center justify-end gap-1">
+                        <button class="px-2 py-1 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                            ‹
+                        </button>
+                        <button class="px-2 py-1 rounded-md bg-indigo-600 text-white">
+                            1
+                        </button>
+                        <button class="px-2 py-1 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                            2
+                        </button>
+                        <button class="px-2 py-1 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                            ›
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+        </main>
+    </div>
+</div>
+        </div>
+    
+
+<div style="position: absolute; top: 0px; left: 0px; margin: 0px; padding: 0px;"><template shadowrootmode="open"><div style="all: initial;"></div></template></div></body></html>
