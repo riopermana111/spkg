@@ -21,7 +21,7 @@
                     Tahun Ajaran 2024/2025
                 </span>
                 <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                    Mode Akademik
+                    Mode Akademis
                 </span>
             </div>
         </div>
